@@ -20,3 +20,5 @@
 .bta-cert__footer{border-top:1px solid #e2e8f0;padding-top:16px;align-items:flex-end}.bta-cert__date,.bta-cert__sign{min-width:145px}.bta-cert__date b,.bta-cert__sign b{display:block;font-size:.85rem}.bta-cert__seal{text-align:center;color:#92400e}.bta-cert__seal span{display:grid;place-items:center;width:58px;height:58px;border:3px double #b45309;border-radius:50%;background:#fef3c7;font-size:2rem}.bta-cert__sign{text-align:right}.bta-cert__qr{display:flex;flex-direction:column;align-items:center}.bta-cert__qr svg{border:1px solid #cbd5e1;padding:3px;background:#fff}
 @media(max-width:700px){.bta-cert{transform-origin:top left;width:920px;max-width:none;transform:scale(.72);margin-bottom:-175px}.bta-cert__stats{gap:.5rem}}
 @media print{body *{visibility:hidden}.bta-cert,.bta-cert *{visibility:visible}.bta-cert{position:absolute;left:0;top:0;width:100%;height:auto;box-shadow:none}.bta-engine__payment,.bta-engine__actions,.bta-engine__notice{display:none!important}}
+
+.bta-cert__signature{display:block;margin:0 0 2px;font-family:'Brush Script MT','Segoe Script',cursive;font-size:1.45rem;font-style:italic;line-height:1;color:#1e293b;transform:rotate(-5deg);}
