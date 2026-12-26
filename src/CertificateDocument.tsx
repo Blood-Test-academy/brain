@@ -65,7 +65,7 @@ export const CertificateDocument: React.FC<CertificateDocumentProps> = ({
       <footer className="bta-cert__footer">
         <div className="bta-cert__date"><b>{certificate.issuedDateFormatted}</b><small>Date of Issuance</small></div>
         <div className="bta-cert__seal" aria-label="Verified seal"><span>✓</span><small>Verified Seal</small></div>
-        <div className="bta-cert__sign"><b>Dr. R. K. Verma, MD</b><small>Academic Director · Pathology</small></div>
+        <div className="bta-cert__sign"><span className="bta-cert__signature" aria-label="Signature style name">R. K. Verma</span><b>Dr. R. K. Verma, MD</b><small>Academic Director · Pathology</small></div>
         <div className="bta-cert__qr">
           <svg width="88" height="88" viewBox={`-2 -2 ${qr.size + 4} ${qr.size + 4}`} shapeRendering="crispEdges" role="img" aria-label={`Verification QR for ${certificate.certificateId}`}>
             <rect x="-2" y="-2" width={qr.size + 4} height={qr.size + 4} fill="#fff" />
