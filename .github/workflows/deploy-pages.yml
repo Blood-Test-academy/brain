@@ -18,6 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm install --no-save react@^19 react-dom@^19
       - run: npm install --prefix demo
       - run: npm run build --prefix demo
       - uses: actions/upload-pages-artifact@v3
