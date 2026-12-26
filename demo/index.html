@@ -16,6 +16,13 @@
       'https://connect.facebook.net/en_US/fbevents.js');
       fbq('init', '1525334292813569');
       fbq('track', 'PageView');
+
+      // SuperProfile Post-Purchase Redirect: set redirect URL to
+      // https://blood-test-academy.github.io/brain/?purchase=success
+      // This redirect flag triggers the Meta Purchase event.
+      if (new URLSearchParams(window.location.search).get('purchase') === 'success') {
+        fbq('track', 'Purchase', { value: 199, currency: 'INR' });
+      }
     </script>
     <!-- End Meta Pixel Code -->
   </head>
