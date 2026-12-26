@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CertificateDocument } from '../../src/CertificateDocument';
-import { decodeCertificateVerifyToken, generateCertificateId } from '../../src/registry';
+import { buildCertificateVerifyUrl, decodeCertificateVerifyToken, generateCertificateId } from '../../src/registry';
 import type { IssuedCertificate } from '../../src/types';
 import '../../src/styles.css';
 import './site.css';
@@ -51,6 +51,8 @@ function App() {
       issuedDateFormatted: issued.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })
     };
     setCertificate(cert);
+    const certificateUrl = buildCertificateVerifyUrl(cert);
+    window.open(certificateUrl, '_blank', 'noopener,noreferrer');
   };
 
   if (verifyId) return <main className="site">
