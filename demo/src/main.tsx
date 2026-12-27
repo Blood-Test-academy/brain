@@ -65,12 +65,15 @@ function App() {
       issuedAtIso: issued.toISOString(),
       issuedDateFormatted: issued.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })
     };
+    const verifyTab = window.open('about:blank', '_blank');
     try {
       await saveCertificateToRegistry(cert);
       setCertificate(cert);
       const certificateUrl = buildCertificateVerifyUrl(cert);
-      window.open(certificateUrl, '_blank', 'noopener,noreferrer');
+      if (verifyTab) verifyTab.location.href = certificateUrl;
+      else window.location.href = certificateUrl;
     } catch (error) {
+      if (verifyTab) verifyTab.close();
       alert('Certificate could not be saved to shared verification registry. ' + (error instanceof Error ? error.message : ''));
     }
   };
