@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { toPng } from 'html-to-image';
 import { createRoot } from 'react-dom/client';
 import { CertificateDocument } from '../../src/CertificateDocument';
 import { buildCertificateVerifyUrl, decodeCertificateVerifyToken, generateCertificateId } from '../../src/registry';
@@ -23,6 +24,8 @@ function App() {
   const [total, setTotal] = useState('20');
   const [date, setDate] = useState(today);
   const [certificate, setCertificate] = useState<IssuedCertificate | null>(null);
+  const verifyCertRef = useRef<HTMLDivElement>(null);
+  const [downloadBusy, setDownloadBusy] = useState(false);
 
   const makeCertificate = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -55,11 +58,29 @@ function App() {
     window.open(certificateUrl, '_blank', 'noopener,noreferrer');
   };
 
+  const downloadVerifiedCertificate = async () => {
+    if (!verifyCertRef.current || downloadBusy) return;
+    setDownloadBusy(true);
+    try {
+      const dataUrl = await toPng(verifyCertRef.current, { cacheBust: true, pixelRatio: 2, backgroundColor: '#fff', width: 920, height: 640 });
+      const link = document.createElement('a');
+      const safeName = (verifiedCertificate?.candidateName || 'candidate').replace(/[^a-z0-9]+/gi, '_') || 'candidate';
+      link.download = 'BloodTestAcademy_' + safeName + '.png';
+      link.href = dataUrl;
+      link.click();
+    } catch {
+      alert('Certificate download failed. Please use Print / Save PDF.');
+    } finally {
+      setDownloadBusy(false);
+    }
+  };
+
   if (verifyId) return <main className="site">
     <header className="hero"><div className="mark">✚</div><p className="eyebrow">BLOOD TEST ACADEMY</p><h1>Certificate Verification</h1></header>
     {verifiedCertificate ? <section className="verify-panel">
       <div className="verified"><strong>✓ Certificate details loaded</strong><span>Certificate ID: {verifiedCertificate.certificateId}</span></div>
-      <div className="preview"><CertificateDocument certificate={verifiedCertificate} academyName="Blood Test Academy" /></div>
+      <div className="preview" ref={verifyCertRef}><CertificateDocument certificate={verifiedCertificate} academyName="Blood Test Academy" /></div>
+      <div className="certificate-actions"><button type="button" onClick={downloadVerifiedCertificate} disabled={downloadBusy}>{downloadBusy ? "Preparing…" : "Download Certificate"}</button><button type="button" className="print-button" onClick={() => window.print()}>Print / Save PDF</button></div>
       <p className="notice">This page displays the details embedded in the QR code. It is not a cryptographic or server-side authenticity check.</p>
     </section> : <section className="form-panel"><h2>Certificate could not be read</h2><p>Please check the QR code or certificate link.</p></section>}
     <footer><a href={window.location.origin + window.location.pathname}>Open Certificate Generator</a></footer>
