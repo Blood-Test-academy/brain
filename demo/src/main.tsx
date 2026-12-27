@@ -7,6 +7,18 @@ import type { IssuedCertificate } from '../../src/types';
 import '../../src/styles.css';
 import './site.css';
 
+const SUPABASE_URL = 'https://moyabjkzbvmbbmhzocyl.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_z64_PjvocqLs7c6qycelOg_NPz7Bg8Q';
+
+async function saveCertificateToRegistry(cert: IssuedCertificate): Promise<void> {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/certificates`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ certificate_id: cert.certificateId, candidate_name: cert.candidateName, skill_title: cert.skillTitle, domain_label: cert.domainLabel, track_code: cert.trackCode, score: cert.score, total_questions: cert.totalQuestions, percentage: cert.percentage, grade_label: cert.gradeLabel, issued_at: cert.issuedAtIso, issued_date: cert.issuedDateFormatted, affiliation: cert.affiliation || '', role: cert.role || '' })
+  });
+  if (!response.ok) throw new Error(await response.text() || 'Registry save failed');
+}
+
 function App() {
   const today = new Date().toISOString().slice(0, 10);
   const params = new URLSearchParams(window.location.search);
@@ -27,7 +39,7 @@ function App() {
   const verifyCertRef = useRef<HTMLDivElement>(null);
   const [downloadBusy, setDownloadBusy] = useState(false);
 
-  const makeCertificate = (event: React.FormEvent<HTMLFormElement>) => {
+  const makeCertificate = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const earned = Number(score);
     const possible = Number(total);
@@ -53,9 +65,14 @@ function App() {
       issuedAtIso: issued.toISOString(),
       issuedDateFormatted: issued.toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric' })
     };
-    setCertificate(cert);
-    const certificateUrl = buildCertificateVerifyUrl(cert);
-    window.open(certificateUrl, '_blank', 'noopener,noreferrer');
+    try {
+      await saveCertificateToRegistry(cert);
+      setCertificate(cert);
+      const certificateUrl = buildCertificateVerifyUrl(cert);
+      window.open(certificateUrl, '_blank', 'noopener,noreferrer');
+    } catch (error) {
+      alert('Certificate could not be saved to shared verification registry. ' + (error instanceof Error ? error.message : ''));
+    }
   };
 
   const downloadVerifiedCertificate = async () => {
@@ -81,7 +98,7 @@ function App() {
       <div className="verified"><strong>✓ Certificate details loaded</strong><span>Certificate ID: {verifiedCertificate.certificateId}</span></div>
       <div className="preview" ref={verifyCertRef}><CertificateDocument certificate={verifiedCertificate} academyName="Blood Test Academy" /></div>
       <div className="certificate-actions"><button type="button" onClick={downloadVerifiedCertificate} disabled={downloadBusy}>{downloadBusy ? "Preparing…" : "Download Certificate"}</button><button type="button" className="print-button" onClick={() => window.print()}>Print / Save PDF</button></div>
-      <p className="notice">This page displays the details embedded in the QR code. It is not a cryptographic or server-side authenticity check.</p>
+      <p className="notice">Main Website verification checks this certificate ID against the shared registry.</p>
     </section> : <section className="form-panel"><h2>Certificate could not be read</h2><p>Please check the QR code or certificate link.</p></section>}
     <footer><a href={window.location.origin + window.location.pathname}>Open Certificate Generator</a></footer>
   </main>;
@@ -113,7 +130,7 @@ function App() {
       <div className="preview"><CertificateDocument certificate={certificate} academyName="Blood Test Academy" /></div>
       <p className="notice">QR code ko mobile se scan karne par public verification page khulega aur yahi certificate details dikhenge.</p>
     </section>}
-    <footer><strong>Blood Test Academy</strong><p>Public QR page displays the encoded certificate details. Trusted authenticity/payment verification requires a secure backend.</p></footer>
+    <footer><strong>Blood Test Academy</strong><p>Certificate records are shared with the Main Website verification registry.</p></footer>
   </main>;
 }
 createRoot(document.getElementById('root')!).render(<App />);
